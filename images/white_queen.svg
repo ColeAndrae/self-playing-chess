@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <title>White queen</title>
+  <g fill="#fffaf0" stroke="#12141c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 77 L31 65 L15 30 L36 48 L32 21 L46 44 L50 14 L54 44 L68 21 L64 48 L85 30 L69 65 L76 77Z"/>
+    <circle cx="15" cy="29" r="4.5"/>
+    <circle cx="32" cy="20" r="4.5"/>
+    <circle cx="50" cy="13" r="4.5"/>
+    <circle cx="68" cy="20" r="4.5"/>
+    <circle cx="85" cy="29" r="4.5"/>
+    <path d="M30 63 Q50 56 70 63 M29 70 Q50 63 71 70" fill="none" stroke="#171922" stroke-width="2.8"/>
+    <path d="M16 90 V86 Q16 77 25 77 H75 Q84 77 84 86 V90Z"/>
+    <path d="M23 83.5 H77" stroke="#171922" stroke-width="2.5"/>
+  </g>
+</svg>
