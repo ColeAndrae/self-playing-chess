@@ -213,29 +213,39 @@ def get_pawn_moves(player, r, c):
     moves = []
 
     if player == "white":
-        if state[r - 1][c] == 'x':
+        if r > 0 and state[r - 1][c] == 'x':
             moves.append((r, c, r - 1, c))
             if r == 6 and state[r - 2][c] == 'x':
                 moves.append((r, c, r - 2, c))
-        if c > 0 and is_opponent(player, r - 1, c - 1):
+        if r > 0 and c > 0 and is_opponent(player, r - 1, c - 1):
             moves.append((r, c, r - 1, c - 1))
-        if c < 7 and is_opponent(player, r - 1, c + 1):
+        if r > 0 and c < 7 and is_opponent(player, r - 1, c + 1):
             moves.append((r, c, r - 1, c + 1))
 
     if player == "black":
-        if state[r + 1][c] == 'x':
+        if r < 7 and state[r + 1][c] == 'x':
             moves.append((r, c, r + 1, c))
             if r == 1 and state[r + 2][c] == 'x':
                 moves.append((r, c, r + 2, c))
-        if c > 0 and is_opponent(player, r + 1, c - 1):
+        if r < 7 and c > 0 and is_opponent(player, r + 1, c - 1):
             moves.append((r, c, r + 1, c - 1))
-        if c < 7 and is_opponent(player, r + 1, c + 1):
+        if r < 7 and c < 7 and is_opponent(player, r + 1, c + 1):
             moves.append((r, c, r + 1, c + 1))
 
     return moves
 
 
-def get_moves(player):
+def find_king(player):
+    for r in range(8):
+        for c in range(8):
+            if player == "white" and state[r][c] == 'K':
+                return (r, c)
+            if player == "black" and state[r][c] == 'k':
+                return (r, c)
+    return (-1, -1)
+
+
+def get_moves(player, check_scan=False):
 
     moves = []
 
@@ -268,7 +278,27 @@ def get_moves(player):
             if state[r][c] == "k" and player == "black":
                 moves += get_king_moves(player, r, c)
 
-    return moves
+    legal_moves = []
+
+    if not check_scan:
+        temp_state = [row[:] for row in state]
+        for move in moves:
+            play_move(move)
+            king_pos = find_king(player)
+            opponent_moves = get_moves("black" if player == "white" else "white", True)
+            opponent_move_ends = [(r2, c2) for _, _, r2, c2 in opponent_moves]
+            state[:] = [row[:] for row in temp_state]
+            if king_pos in opponent_move_ends:
+                continue
+            legal_moves.append(move)
+
+    return moves if check_scan else legal_moves
+
+
+def play_move(move):
+    r1, c1, r2, c2 = move
+    state[r2][c2] = state[r1][c1]
+    state[r1][c1] = 'x'
 
 
 def render():
