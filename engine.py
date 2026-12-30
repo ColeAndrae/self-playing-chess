@@ -1,6 +1,5 @@
-from pathlib import Path
-
 import pygame
+from pathlib import Path
 
 
 IMAGE_DIR = Path(__file__).resolve().parent / "images"
@@ -33,14 +32,14 @@ white_queen = pygame.image.load(IMAGE_DIR / "white_queen.svg").convert_alpha()
 white_king = pygame.image.load(IMAGE_DIR / "white_king.svg").convert_alpha()
 white_pawn = pygame.image.load(IMAGE_DIR / "white_pawn.svg").convert_alpha()
 
-current_state = [['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'],
-                 ['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p'],
-                 ['x', 'x', 'x', 'x', 'x', 'x', 'x', 'x'],
-                 ['x', 'x', 'x', 'x', 'x', 'x', 'x', 'x'],
-                 ['x', 'x', 'x', 'x', 'x', 'x', 'x', 'x'],
-                 ['x', 'x', 'x', 'x', 'x', 'x', 'x', 'x'],
-                 ['P', 'P', 'P', 'P', 'P', 'P', 'P', 'P'],
-                 ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R']]
+state = [['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'],
+         ['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p'],
+         ['x', 'x', 'x', 'x', 'x', 'x', 'x', 'x'],
+         ['x', 'x', 'x', 'x', 'x', 'x', 'x', 'x'],
+         ['x', 'x', 'x', 'x', 'x', 'x', 'x', 'x'],
+         ['x', 'x', 'x', 'x', 'x', 'x', 'x', 'x'],
+         ['P', 'P', 'P', 'P', 'P', 'P', 'P', 'P'],
+         ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R']]
 
 
 PIECE_MAP = {'r' : black_rook,
@@ -60,6 +59,218 @@ for key in PIECE_MAP:
     PIECE_MAP[key] = pygame.transform.smoothscale(PIECE_MAP[key], (TILE_SIZE, TILE_SIZE))
 
 
+def is_opponent(player, r, c):
+    if player == "black":
+        return state[r][c] in ('R', 'N', 'B', 'K', 'Q', 'P')
+    else:
+        return state[r][c] in ('r', 'n', 'b', 'k', 'q', 'p')
+
+
+def is_open(player, r, c):
+    return is_opponent(player, r, c) or state[r][c] == 'x'
+
+
+def get_rook_moves(player, r, c):
+
+    moves = []
+
+    x, y = r + 1, c
+    while x < 8:
+        if not is_opponent(player, x, y) and state[x][y] != 'x':
+            break
+        moves.append((r, c, x, y))
+        if is_opponent(player, x, y):
+            break
+        x, y = x + 1, y
+
+    x, y = r - 1, c
+    while x >= 0:
+        if not is_opponent(player, x, y) and state[x][y] != 'x':
+            break
+        moves.append((r, c, x, y))
+        if is_opponent(player, x, y):
+            break
+        x, y = x - 1, y
+
+    x, y = r, c + 1
+    while y < 8:
+        if not is_opponent(player, x, y) and state[x][y] != 'x':
+            break
+        moves.append((r, c, x, y))
+        if is_opponent(player, x, y):
+            break
+        x, y = x, y + 1
+
+    x, y = r, c - 1
+    while y >= 0:
+        if not is_opponent(player, x, y) and state[x][y] != 'x':
+            break
+        moves.append((r, c, x, y))
+        if is_opponent(player, x, y):
+            break
+        x, y = x, y - 1
+
+    return moves
+
+
+def get_knight_moves(player, r, c):
+
+    moves = []
+
+    if r > 1 and c < 7 and is_open(player, r - 2, c + 1):
+        moves.append((r, c, r - 2, c + 1))
+    if r > 0 and c < 6 and is_open(player, r - 1, c + 2):
+        moves.append((r, c, r - 1, c + 2))
+    if r < 7 and c < 6 and is_open(player, r + 1, c + 2):
+        moves.append((r, c, r + 1, c + 2))
+    if r < 6 and c < 7 and is_open(player, r + 2, c + 1):
+        moves.append((r, c, r + 2, c + 1))
+    if r < 6 and c > 0 and is_open(player, r + 2, c - 1):
+        moves.append((r, c, r + 2, c - 1))
+    if r < 7 and c > 1 and is_open(player, r + 1, c - 2):
+        moves.append((r, c, r + 1, c - 2))
+    if r > 0 and c > 1 and is_open(player, r - 1, c - 2):
+        moves.append((r, c, r - 1, c - 2))
+    if r > 1 and c > 0 and is_open(player, r - 2, c - 1):
+        moves.append((r, c, r - 2, c - 1))
+
+    return moves
+
+
+def get_bishop_moves(player, r, c):
+
+    moves = []
+
+    x, y = r - 1, c + 1
+    while x >= 0 and y < 8:
+        if not is_open(player, x, y):
+            break
+        moves.append((r, c, x, y))
+        if is_opponent(player, x, y):
+            break
+        x, y = x - 1, y + 1
+
+    x, y = r + 1, c + 1
+    while x < 8 and y < 8:
+        if not is_open(player, x, y):
+            break
+        moves.append((r, c, x, y))
+        if is_opponent(player, x, y):
+            break
+        x, y = x + 1, y + 1
+
+    x, y = r + 1, c - 1
+    while x < 8 and y >= 0:
+        if not is_open(player, x, y):
+            break
+        moves.append((r, c, x, y))
+        if is_opponent(player, x, y):
+            break
+        x, y = x + 1, y - 1
+
+    x, y = r - 1, c - 1
+    while x >= 0 and y >= 0:
+        if not is_open(player, x, y):
+            break
+        moves.append((r, c, x, y))
+        if is_opponent(player, x, y):
+            break
+        x, y = x - 1, y - 1
+
+    return moves
+
+
+def get_queen_moves(player, r, c):
+    return get_rook_moves(player, r, c) + get_bishop_moves(player, r, c)
+
+
+def get_king_moves(player, r, c):
+
+    moves = []
+
+    if r > 0 and c < 7 and is_open(player, r - 1, c + 1):
+        moves.append((r, c, r - 1, c + 1))
+    if c < 7 and is_open(player, r, c + 1):
+        moves.append((r, c, r, c + 1))
+    if r < 7 and c < 7 and is_open(player, r + 1, c + 1):
+        moves.append((r, c, r + 1, c + 1))
+    if r < 7 and is_open(player, r + 1, c):
+        moves.append((r, c, r + 1, c))
+    if r < 7 and c > 0 and is_open(player, r + 1, c - 1):
+        moves.append((r, c, r + 1, c - 1))
+    if c > 0 and is_open(player, r, c - 1):
+        moves.append((r, c, r, c - 1))
+    if r > 0 and c > 0 and is_open(player, r - 1, c - 1):
+        moves.append((r, c, r - 1, c - 1))
+    if r > 0 and is_open(player, r - 1, c):
+        moves.append((r, c, r - 1, c))
+
+    return moves
+
+
+def get_pawn_moves(player, r, c):
+
+    moves = []
+
+    if player == "white":
+        if state[r - 1][c] == 'x':
+            moves.append((r, c, r - 1, c))
+            if r == 6 and state[r - 2][c] == 'x':
+                moves.append((r, c, r - 2, c))
+        if c > 0 and is_opponent(player, r - 1, c - 1):
+            moves.append((r, c, r - 1, c - 1))
+        if c < 7 and is_opponent(player, r - 1, c + 1):
+            moves.append((r, c, r - 1, c + 1))
+
+    if player == "black":
+        if state[r + 1][c] == 'x':
+            moves.append((r, c, r + 1, c))
+            if r == 1 and state[r + 2][c] == 'x':
+                moves.append((r, c, r + 2, c))
+        if c > 0 and is_opponent(player, r + 1, c - 1):
+            moves.append((r, c, r + 1, c - 1))
+        if c < 7 and is_opponent(player, r + 1, c + 1):
+            moves.append((r, c, r + 1, c + 1))
+
+    return moves
+
+
+def get_moves(player):
+
+    moves = []
+
+    for r in range(8):
+        for c in range(8):
+
+            if state[r][c] == 'P' and player == "white":
+                moves += get_pawn_moves(player, r, c)
+            if state[r][c] == 'R' and player == "white":
+                moves += get_rook_moves(player, r, c)
+            if state[r][c] == "N" and player == "white":
+                moves += get_knight_moves(player, r, c)
+            if state[r][c] == "B" and player == "white":
+                moves += get_bishop_moves(player, r, c)
+            if state[r][c] == "Q" and player == "white":
+                moves += get_queen_moves(player, r, c)
+            if state[r][c] == "K" and player == "white":
+                moves += get_king_moves(player, r, c)
+
+            if state[r][c] == 'p' and player == "black":
+                moves += get_pawn_moves(player, r, c)
+            if state[r][c] == 'r' and player == "black":
+                moves += get_rook_moves(player, r, c)
+            if state[r][c] == "n" and player == "black":
+                moves += get_knight_moves(player, r, c)
+            if state[r][c] == "b" and player == "black":
+                moves += get_bishop_moves(player, r, c)
+            if state[r][c] == "q" and player == "black":
+                moves += get_queen_moves(player, r, c)
+            if state[r][c] == "k" and player == "black":
+                moves += get_king_moves(player, r, c)
+
+    return moves
+
+
 def render():
     for r in range(8):
         for c in range(8):
@@ -70,8 +281,8 @@ def render():
                 pygame.draw.rect(screen, DARK_TILE_COLOR, tile)
             else:
                 pygame.draw.rect(screen, LIGHT_TILE_COLOR, tile)
-            if current_state[r][c] in PIECE_MAP:
-                screen.blit(PIECE_MAP[current_state[r][c]], (x, y))
+            if state[r][c] in PIECE_MAP:
+                screen.blit(PIECE_MAP[state[r][c]], (x, y))
 
 
 while running:
